@@ -164,6 +164,77 @@ header {
   line-height: 1.35;
 }
 
+/* AS FEATURED IN STRIP */
+.featured-strip { padding: 0.85rem 0 0.25rem; }
+.featured-bar {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.35rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+.featured-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+  padding-right: 1.1rem;
+  border-right: 1px solid var(--border2);
+}
+.featured-logos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  gap: 0.75rem 1.5rem;
+  flex-wrap: wrap;
+}
+.press-logo {
+  background: none;
+  border: none;
+  padding: 0.2rem 0.35rem;
+  border-radius: 4px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+  opacity: 0.78;
+  white-space: nowrap;
+  line-height: 1;
+}
+.press-logo:hover,
+.press-logo:focus-visible,
+.press-logo.active {
+  color: var(--ink);
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.04);
+  outline: none;
+}
+.press-logo:focus-visible {
+  box-shadow: 0 0 0 1px var(--emerald);
+}
+.press-logo.active {
+  color: var(--emerald);
+}
+.logo-realtor { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 1.02rem; letter-spacing: -0.03em; }
+.logo-herald  { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.04rem; letter-spacing: -0.01em; }
+.logo-finder  { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 1.05rem; letter-spacing: -0.04em; }
+.logo-df      { font-family: 'Playfair Display', Georgia, serif; font-weight: 600; font-style: italic; font-size: 0.98rem; }
+.logo-suffolk { font-family: 'Playfair Display', Georgia, serif; font-weight: 600; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.logo-nav     { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; }
+.logo-eforall { font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.96rem; letter-spacing: -0.01em; }
+.logo-alberta { font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.84rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.logo-valiant { font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.9rem; letter-spacing: 0.02em; }
+@media (max-width: 720px) {
+  .featured-bar { padding: 0.85rem 1rem; gap: 0.65rem; }
+  .featured-label { border-right: none; padding-right: 0; width: 100%; }
+  .featured-logos { justify-content: flex-start; gap: 0.6rem 1.15rem; }
+}
+
 /* FEATURED SPOTLIGHT */
 .spotlight-wrap { padding: 1.25rem 0 0.5rem; }
 .spotlight {
@@ -954,6 +1025,25 @@ header {
   </div>
 </section>
 
+<section class="featured-strip" aria-label="As featured in">
+  <div class="wrap">
+    <div class="featured-bar">
+      <span class="featured-label">As Featured In</span>
+      <div class="featured-logos" id="featured-logos">
+        <button type="button" class="press-logo logo-realtor" data-pub="Realtor.com" onclick="filterByOutlet('Realtor.com')">realtor.com</button>
+        <button type="button" class="press-logo logo-herald" data-pub="Boston Herald" onclick="filterByOutlet('Boston Herald')">Boston Herald</button>
+        <button type="button" class="press-logo logo-finder" data-pub="Finder" onclick="filterByOutlet('Finder')">finder</button>
+        <button type="button" class="press-logo logo-df" data-pub="Daily Finance" onclick="filterByOutlet('Daily Finance')">Daily Finance</button>
+        <button type="button" class="press-logo logo-suffolk" data-pub="Suffolk University" onclick="filterByOutlet('Suffolk University')">Suffolk University</button>
+        <button type="button" class="press-logo logo-nav" data-pub="Nav" onclick="filterByOutlet('Nav')">nav</button>
+        <button type="button" class="press-logo logo-eforall" data-pub="EforAll" onclick="filterByOutlet('EforAll')">EforAll</button>
+        <button type="button" class="press-logo logo-alberta" data-pub="Alberta Catalyzer" onclick="filterByOutlet('Alberta Catalyzer')">Alberta Catalyzer</button>
+        <button type="button" class="press-logo logo-valiant" data-pub="ValiantCEO" onclick="filterByOutlet('ValiantCEO')">ValiantCEO</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="spotlight-wrap" id="spotlight-wrap" style="display:none">
   <div class="wrap" id="spotlight-container"></div>
 </section>
@@ -1164,7 +1254,30 @@ function renderFilters() {
 
 function setSection(id) { activeSection = id; renderFilters(); renderContent(); }
 function setBiz(b) { activeBiz = b; renderFilters(); renderContent(); }
-function onSearch(q) { searchQuery = (q || '').trim().toLowerCase(); renderContent(); }
+function syncFeaturedLogos() {
+  document.querySelectorAll('#featured-logos .press-logo').forEach(btn => {
+    btn.classList.toggle('active', Boolean(searchQuery) && (btn.dataset.pub || '').toLowerCase() === searchQuery);
+  });
+}
+
+function filterByOutlet(pub) {
+  const input = document.getElementById('search-input');
+  const isSame = searchQuery === pub.toLowerCase();
+  const next = isSame ? '' : pub;
+  activeSection = 'all';
+  activeBiz = 'all';
+  searchQuery = next.toLowerCase();
+  input.value = next;
+  renderFilters();
+  renderContent();
+  syncFeaturedLogos();
+  if (next) {
+    const target = document.getElementById('content');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function onSearch(q) { searchQuery = (q || '').trim().toLowerCase(); renderContent(); syncFeaturedLogos(); }
 
 function matchesFilters(a) {
   if (activeBiz !== 'all' && a.biz !== activeBiz) return false;
