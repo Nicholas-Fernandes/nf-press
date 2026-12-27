@@ -1563,7 +1563,14 @@ function setOverlayFooter(a) {
     : `<span class="ov-status-tag">Original link expired · Viewing archived copy</span>`;
 
   let rightHtml = `<button type="button" class="ov-btn" onclick="copyItemLink('${a.id}', this)">Copy Link</button>`;
-  if (rawUrl) rightHtml += `<a class="ov-btn" href="${rawUrl}" target="_blank" rel="noopener" download>Download File ↓</a>`;
+  if (Array.isArray(a.files) && a.files.length > 1) {
+    a.files.forEach((fp, idx) => {
+      const label = /certificate/i.test(fp) ? 'Download Certificate ↓' : `Download Photo ${idx + 1} ↓`;
+      rightHtml += `<a class="ov-btn" href="${safePath(fp)}" target="_blank" rel="noopener" download>${label}</a>`;
+    });
+  } else if (rawUrl) {
+    rightHtml += `<a class="ov-btn" href="${rawUrl}" target="_blank" rel="noopener" download>Download File ↓</a>`;
+  }
   right.innerHTML = rightHtml;
 }
 
