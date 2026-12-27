@@ -1081,6 +1081,11 @@ function ytEmbed(url) { try { const m = (url || '').match(/(?:v=|youtu\.be\/|emb
 function spotifyEmbed(url) { try { const m = (url || '').match(/open\.spotify\.com\/(episode|track|show)\/([A-Za-z0-9]+)/); return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}` : null; } catch (e) { return null; } }
 function vimeoEmbed(url) { try { const m = (url || '').match(/vimeo\.com\/(\d+)/); return m ? `https://player.vimeo.com/video/${m[1]}` : null; } catch (e) { return null; } }
 function escHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function handleCardKey(e, id, isVideo) {
+  if (e.target.closest('a') || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  if (isVideo) openVideo(id); else openItem(id);
+}
 function uid() { return 'item-' + Date.now().toString(36).slice(-5); }
 
 /* STATS */
@@ -1183,7 +1188,7 @@ function renderCard(a) {
     const tc = TYPE_COLORS[a.mediaType] || '#94a3b8';
     const thumb = a.thumb || ytThumb(a.url || '');
     return `
-      <div class="vcard${acq ? ' acquired' : ''}" onclick="openVideo('${a.id}')">
+      <div class="vcard${acq ? ' acquired' : ''}" role="button" tabindex="0" onclick="openVideo('${a.id}')" onkeydown="handleCardKey(event,'${a.id}',true)">
         <div class="vcard-thumb">
           ${thumb ? `<img src="${thumb}" alt="" loading="lazy" onerror="this.parentNode.innerHTML='<div class=vcard-placeholder><span style=font-size:2rem;color:#444>▶</span></div>'">` : `<div class="vcard-placeholder"><span style="font-size:2rem;color:#444">▶</span></div>`}
           <div class="play-wrap"><div class="play-btn"><div class="play-tri"></div></div></div>
@@ -1210,7 +1215,7 @@ function renderCard(a) {
       ? `<img src="${safePath(a.file)}" alt="${escHtml(a.title)}" loading="lazy">`
       : `<div class="award-thumb-pdf"><div class="award-emblem">★</div><span>${escHtml(a.publication || 'Award Document')} · PDF</span></div>`;
     return `
-      <div class="award-card" onclick="openItem('${a.id}')">
+      <div class="award-card" role="button" tabindex="0" onclick="openItem('${a.id}')" onkeydown="handleCardKey(event,'${a.id}',false)">
         <div class="award-thumb">
           ${thumbHtml}
           ${a.awardCategory ? `<span class="award-cat-badge">${escHtml(a.awardCategory)}</span>` : ''}
@@ -1234,7 +1239,7 @@ function renderCard(a) {
   const isImg = a.type === 'image' || isImagePath(a.file);
   const kind = isImg ? 'img' : 'pdf';
   return `
-    <div class="card${acq ? ' acquired' : ''}" onclick="openItem('${a.id}')">
+    <div class="card${acq ? ' acquired' : ''}" role="button" tabindex="0" onclick="openItem('${a.id}')" onkeydown="handleCardKey(event,'${a.id}',false)">
       <div class="card-top">
         <span class="pub-name">${escHtml(a.publication)}</span>
         <span class="card-date">${fmtDate(a.date)}</span>
