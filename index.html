@@ -220,6 +220,7 @@ header {
 .press-logo.active {
   color: var(--emerald);
 }
+.logo-yahoo   { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.98rem; letter-spacing: -0.02em; }
 .logo-realtor { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 1.02rem; letter-spacing: -0.03em; }
 .logo-forbes  { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.12rem; letter-spacing: -0.02em; }
 .logo-herald  { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.04rem; letter-spacing: -0.01em; }
@@ -1084,15 +1085,15 @@ header {
     <div class="featured-bar">
       <span class="featured-label">As Featured In</span>
       <div class="featured-logos" id="featured-logos">
-        <button type="button" class="press-logo logo-realtor" data-pub="Realtor.com" onclick="filterByOutlet('Realtor.com')">realtor.com</button>
+        <button type="button" class="press-logo logo-yahoo" data-pub="Yahoo Finance" onclick="filterByOutlet('Yahoo Finance')">yahoo! finance</button>
         <button type="button" class="press-logo logo-forbes" data-pub="Forbes" onclick="filterByOutlet('Forbes')">Forbes</button>
+        <button type="button" class="press-logo logo-realtor" data-pub="Realtor.com" onclick="filterByOutlet('Realtor.com')">realtor.com</button>
         <button type="button" class="press-logo logo-herald" data-pub="Boston Herald" onclick="filterByOutlet('Boston Herald')">Boston Herald</button>
         <button type="button" class="press-logo logo-finder" data-pub="Finder" onclick="filterByOutlet('Finder')">finder</button>
         <button type="button" class="press-logo logo-df" data-pub="Daily Finance" onclick="filterByOutlet('Daily Finance')">Daily Finance</button>
         <button type="button" class="press-logo logo-suffolk" data-pub="Suffolk University" onclick="filterByOutlet('Suffolk University')">Suffolk University</button>
         <button type="button" class="press-logo logo-nav" data-pub="Nav" onclick="filterByOutlet('Nav')">nav</button>
         <button type="button" class="press-logo logo-eforall" data-pub="EforAll" onclick="filterByOutlet('EforAll')">EforAll</button>
-        <button type="button" class="press-logo logo-alberta" data-pub="Alberta Catalyzer" onclick="filterByOutlet('Alberta Catalyzer')">Alberta Catalyzer</button>
       </div>
     </div>
   </div>
@@ -1248,7 +1249,7 @@ function renderStats() {
 
   const stats = [
     { val: total, label: 'Total Features', sub: `Press, awards & media (${minYear}–${maxYear})`, accent: '#34d399' },
-    { val: uniquePubs + '+', label: 'Outlets & Orgs', sub: 'Realtor.com, Finder, Suffolk & more', accent: '#38bdf8' },
+    { val: uniquePubs + '+', label: 'Outlets & Orgs', sub: 'Yahoo Finance, Forbes, Realtor.com & more', accent: '#38bdf8' },
     { val: awardsCount, label: 'Awards & Grants', sub: 'Honors, pitch wins & accelerators', accent: '#f59e0b' },
     { val: '3', label: 'Ventures Covered', sub: 'Bright Bloom · Memmzy · CreditSage (1x Exit)', accent: '#c084fc' },
     { val: gitArchived, label: 'Archived Copies', sub: 'Full PDF & image archives', accent: '#ece7de' }
