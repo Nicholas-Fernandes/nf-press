@@ -1369,15 +1369,23 @@ async function renderPdfPages() {
   const wrap = document.getElementById('pdf-canvas-wrap');
   wrap.innerHTML = '';
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const MAX_CANVAS_PIXELS = 12_000_000;
+  const MAX_CANVAS_DIM = 4096;
   document.getElementById('ov-page-info').textContent = `${currentPdfDoc.numPages} pg · ${Math.round(currentPdfScale * 100)}%`;
 
   for (let i = 1; i <= currentPdfDoc.numPages; i++) {
     const page = await currentPdfDoc.getPage(i);
-    const viewport = page.getViewport({ scale: currentPdfScale * dpr });
     const cssViewport = page.getViewport({ scale: currentPdfScale });
+    let renderScale = currentPdfScale * dpr;
+    const rawW = cssViewport.width * dpr;
+    const rawH = cssViewport.height * dpr;
+    const areaFactor = (rawW * rawH > MAX_CANVAS_PIXELS) ? Math.sqrt(MAX_CANVAS_PIXELS / (rawW * rawH)) : 1;
+    const dimFactor = Math.min(1, MAX_CANVAS_DIM / rawW, MAX_CANVAS_DIM / rawH);
+    renderScale *= Math.min(areaFactor, dimFactor);
+    const viewport = page.getViewport({ scale: renderScale });
     const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
     canvas.style.width = Math.min(cssViewport.width, window.innerWidth - 40) + 'px';
     wrap.appendChild(canvas);
     await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
