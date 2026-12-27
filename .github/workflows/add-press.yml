@@ -135,9 +135,19 @@ jobs:
 
           slug = re.sub(r"[^a-z0-9]+", "-", f"{publication}-{title}".lower()).strip("-")[:56]
 
+          if entry_type == "video":
+              if not (link.startswith("http://") or link.startswith("https://")):
+                  raise SystemExit("Video entries require a valid http(s) URL in 'link'.")
+          elif entry_type == "image":
+              if not file_path or not os.path.isfile(file_path):
+                  raise SystemExit(f"Image entries require an existing repository file in 'file_path' (got: {file_path!r}).")
+          elif entry_type == "pdf":
+              if file_path and not os.path.isfile(file_path):
+                  raise SystemExit(f"Provided PDF file_path does not exist in the repository: {file_path!r}")
+              if not file_path and not (link.startswith("http://") or link.startswith("https://")):
+                  raise SystemExit("PDF entries require either an existing 'file_path' or a valid http(s) 'link' to capture.")
+
           if entry_type == "pdf" and not file_path:
-              if not link:
-                  raise SystemExit("Provide either a live URL (link) or an uploaded file_path for PDF entries.")
               from playwright.sync_api import sync_playwright
 
               file_path = f"{folder}/{item_id}-{slug}.pdf"
