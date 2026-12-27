@@ -47,6 +47,20 @@
       "thumb": "articles/thumbs/bb-3.jpg"
     },
     {
+      "id": "bb-4",
+      "sectionId": "realestate",
+      "business": "Bright Bloom",
+      "title": "I'm 32 and Own 4 Homes in Indiana—but I Still Rent My Apartment in Boston",
+      "publication": "Yahoo Finance",
+      "byline": "By Brooke Morton · Syndicated via Realtor.com",
+      "date": "2026-12-25",
+      "type": "pdf",
+      "file": "articles/bright-bloom/bb-4-yahoo-finance-32-own-4-homes-indiana.pdf",
+      "link": "https://finance.yahoo.com/real-estate/articles/m-32-own-4-homes-094800688.html",
+      "acquired": false,
+      "thumb": "articles/thumbs/bb-4.jpg"
+    },
+    {
       "id": "bb-1",
       "sectionId": "realestate",
       "business": "Bright Bloom",
