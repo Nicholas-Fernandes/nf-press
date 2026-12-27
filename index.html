@@ -1107,6 +1107,7 @@ let sections = [];
 let articles = [];
 let activeSection = 'all';
 let activeBiz = 'all';
+let activeOutlet = '';
 let searchQuery = '';
 let currentPdfUrl = null;
 let currentPdfScale = 1.35;
@@ -1258,31 +1259,37 @@ function setSection(id) { activeSection = id; renderFilters(); renderContent(); 
 function setBiz(b) { activeBiz = b; renderFilters(); renderContent(); }
 function syncFeaturedLogos() {
   document.querySelectorAll('#featured-logos .press-logo').forEach(btn => {
-    btn.classList.toggle('active', Boolean(searchQuery) && (btn.dataset.pub || '').toLowerCase() === searchQuery);
+    btn.classList.toggle('active', Boolean(activeOutlet) && (btn.dataset.pub || '').toLowerCase() === activeOutlet.toLowerCase());
   });
 }
 
 function filterByOutlet(pub) {
   const input = document.getElementById('search-input');
-  const isSame = searchQuery === pub.toLowerCase();
-  const next = isSame ? '' : pub;
+  const isSame = activeOutlet.toLowerCase() === pub.toLowerCase();
+  activeOutlet = isSame ? '' : pub;
   activeSection = 'all';
   activeBiz = 'all';
-  searchQuery = next.toLowerCase();
-  input.value = next;
+  searchQuery = '';
+  input.value = '';
   renderFilters();
   renderContent();
   syncFeaturedLogos();
-  if (next) {
+  if (activeOutlet) {
     const target = document.getElementById('content');
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
 
-function onSearch(q) { searchQuery = (q || '').trim().toLowerCase(); renderContent(); syncFeaturedLogos(); }
+function onSearch(q) {
+  searchQuery = (q || '').trim().toLowerCase();
+  if (searchQuery) activeOutlet = '';
+  renderContent();
+  syncFeaturedLogos();
+}
 
 function matchesFilters(a) {
   if (activeBiz !== 'all' && a.biz !== activeBiz) return false;
+  if (activeOutlet && (a.publication || '').trim().toLowerCase() !== activeOutlet.toLowerCase()) return false;
   if (searchQuery) {
     const hay = `${a.title} ${a.publication} ${a.biz} ${a.awardCategory || ''} ${a.byline || ''}`.toLowerCase();
     if (!hay.includes(searchQuery)) return false;
@@ -1382,7 +1389,7 @@ function renderContent() {
   const html = toShow.map(s => {
     const arts = articles.filter(a => a.sectionId === s.id && matchesFilters(a));
     totalVisible += arts.length;
-    if ((searchQuery || activeBiz !== 'all') && arts.length === 0) return '';
+    if ((searchQuery || activeBiz !== 'all' || activeOutlet) && arts.length === 0) return '';
     return `
       <section class="section-block" id="sec-${s.id}">
         <div class="section-header">
@@ -1399,8 +1406,9 @@ function renderContent() {
   }).join('');
 
   document.getElementById('content').innerHTML = html || `<div class="section-block"><div class="empty-sec">No archive items match your current filter or search.</div></div>`;
-  if (searchQuery || activeBiz !== 'all') {
-    setStatus(`Showing ${totalVisible} of ${articles.length} archived items.`);
+  if (searchQuery || activeBiz !== 'all' || activeOutlet) {
+    const suffix = activeOutlet ? ` from ${activeOutlet}` : '';
+    setStatus(`Showing ${totalVisible} of ${articles.length} archived items${suffix}.`);
   } else {
     setStatus('');
   }
