@@ -154,7 +154,9 @@ jobs:
               with sync_playwright() as p:
                   browser = p.chromium.launch()
                   page = browser.new_page(viewport={"width": 1280, "height": 900})
-                  page.goto(link, wait_until="domcontentloaded", timeout=45000)
+                  resp = page.goto(link, wait_until="domcontentloaded", timeout=45000)
+                  if resp is None or resp.status >= 400:
+                      raise SystemExit(f"Failed to load {link}: HTTP {resp.status if resp else 'no response'}")
                   time.sleep(5)
                   page.evaluate("""() => {
                       for (const b of document.querySelectorAll('button, a')) {
