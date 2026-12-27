@@ -170,10 +170,10 @@ header {
   background: var(--bg2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 0.9rem 1.35rem;
+  padding: 0.85rem 1.2rem;
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1.1rem;
   flex-wrap: wrap;
 }
 .featured-label {
@@ -183,7 +183,7 @@ header {
   text-transform: uppercase;
   color: var(--faint);
   white-space: nowrap;
-  padding-right: 1.1rem;
+  padding-right: 1rem;
   border-right: 1px solid var(--border2);
 }
 .featured-logos {
@@ -191,7 +191,7 @@ header {
   align-items: center;
   justify-content: space-between;
   flex: 1;
-  gap: 0.75rem 1.5rem;
+  gap: 0.6rem 1.05rem;
   flex-wrap: wrap;
 }
 .press-logo {
@@ -1014,6 +1014,7 @@ header {
       <p class="hdr-sub">Media coverage, awards, and venture features across Bright Bloom Real Estate, Memmzy Health, and CreditSage (1x Exit).</p>
     </div>
     <div class="hdr-actions">
+      <a class="hbtn" href="https://www.linkedin.com/in/nicholas-fernandes" target="_blank" rel="noopener">Press &amp; Speaking Inquiries ↗</a>
       <a class="hbtn primary" href="https://www.linkedin.com/in/nicholas-fernandes" target="_blank" rel="noopener">LinkedIn ↗</a>
     </div>
   </div>
@@ -1138,6 +1139,7 @@ async function init() {
     setStatus('Could not load manifest.json — verify it exists in the repo root and is valid JSON.', 'err');
   }
   renderAll();
+  openFromHash();
 }
 
 function setStatus(msg, cls = '') {
@@ -1420,6 +1422,37 @@ function resetFrames() {
   currentPdfUrl = null;
 }
 
+function itemShareUrl(id) {
+  return window.location.origin + window.location.pathname + window.location.search + '#' + encodeURIComponent(id);
+}
+
+function setItemHash(id) {
+  const next = id ? '#' + encodeURIComponent(id) : window.location.pathname + window.location.search;
+  if (window.location.hash !== (id ? '#' + encodeURIComponent(id) : '')) {
+    history.replaceState(null, '', next);
+  }
+}
+
+function copyItemLink(id, btn) {
+  const url = itemShareUrl(id);
+  const done = () => {
+    const prev = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = prev; }, 1800);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done).catch(() => {});
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    done();
+  }
+}
+
 function setOverlayFooter(a) {
   const left = document.getElementById('ov-footer-left');
   const right = document.getElementById('ov-footer-right');
@@ -1429,9 +1462,9 @@ function setOverlayFooter(a) {
     ? `<a class="mini-link live" href="${a.link}" target="_blank" rel="noopener">Open Original Article ↗</a>`
     : `<span class="ov-status-tag">Original link expired · Viewing archived copy</span>`;
 
-  right.innerHTML = rawUrl
-    ? `<a class="ov-btn" href="${rawUrl}" target="_blank" rel="noopener" download>Download File ↓</a>`
-    : '';
+  let rightHtml = `<button type="button" class="ov-btn" onclick="copyItemLink('${a.id}', this)">Copy Link</button>`;
+  if (rawUrl) rightHtml += `<a class="ov-btn" href="${rawUrl}" target="_blank" rel="noopener" download>Download File ↓</a>`;
+  right.innerHTML = rightHtml;
 }
 
 async function renderPdfPages() {
@@ -1528,6 +1561,7 @@ function openItem(id) {
       renderPdfWithJs(absoluteUrl);
     }
     document.getElementById('overlay').classList.add('show');
+    setItemHash(a.id);
     return;
   }
 
@@ -1538,6 +1572,7 @@ function openItem(id) {
       frame.src = embedUrl;
       frame.style.display = 'block';
       document.getElementById('overlay').classList.add('show');
+      setItemHash(a.id);
       return;
     }
   }
@@ -1562,12 +1597,30 @@ function openVideo(id) {
   }
   frame.style.display = 'block';
   document.getElementById('overlay').classList.add('show');
+  setItemHash(a.id);
 }
 
 function closeOverlay() {
   document.getElementById('overlay').classList.remove('show');
   resetFrames();
+  setItemHash('');
 }
+
+function openFromHash() {
+  const raw = (window.location.hash || '').replace(/^#/, '');
+  if (!raw) {
+    if (document.getElementById('overlay').classList.contains('show')) closeOverlay();
+    return;
+  }
+  let id = raw;
+  try { id = decodeURIComponent(raw); } catch (e) {}
+  const a = articles.find(x => x.id === id);
+  if (!a) return;
+  if (a.type === 'video' || a.type === 'podcast') openVideo(a.id);
+  else openItem(a.id);
+}
+
+window.addEventListener('hashchange', openFromHash);
 
 function renderAll() {
   renderStats();
