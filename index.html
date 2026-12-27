@@ -1608,11 +1608,14 @@ async function renderPdfPages() {
   pdfObserver = new IntersectionObserver(entries => {
     if (gen !== pdfRenderGen) return;
     entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      const fn = tileTasks.get(entry.target);
-      if (fn) {
-        pdfObserver.unobserve(entry.target);
-        fn();
+      const canvas = entry.target;
+      if (entry.isIntersecting) {
+        const fn = tileTasks.get(canvas);
+        if (fn) fn();
+      } else if (canvas.dataset.rendered === '1') {
+        canvas.width = 0;
+        canvas.height = 0;
+        delete canvas.dataset.rendered;
       }
     });
   }, { root: wrap, rootMargin: '900px 0px' });
