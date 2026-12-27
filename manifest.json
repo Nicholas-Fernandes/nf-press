@@ -43,7 +43,8 @@
       "file": "articles/bright-bloom/bb-3-realtor-com-indiana-rental-property-first-deal.pdf",
       "link": "https://www.realtor.com/news/first-person/priced-out-boston-170k-indiana-rental-property-first-deal/",
       "featured": true,
-      "acquired": false
+      "acquired": false,
+      "thumb": "articles/thumbs/bb-3.jpg"
     },
     {
       "id": "bb-1",
@@ -55,7 +56,8 @@
       "type": "pdf",
       "file": "articles/bright-bloom/bb-1-america-s-housing-report-card-is-out.pdf",
       "link": "https://www.theplaybookmb.com/stories/americas-housing-report-card-2026",
-      "acquired": false
+      "acquired": false,
+      "thumb": "articles/thumbs/bb-1.jpg"
     },
     {
       "id": "bb-2",
@@ -67,7 +69,8 @@
       "type": "pdf",
       "file": "articles/bright-bloom/bb-2-what-it-s-really-like-to-invest-in-indianapolis.pdf",
       "link": "",
-      "acquired": false
+      "acquired": false,
+      "thumb": "articles/thumbs/bb-2.jpg"
     },
     {
       "id": "p-1",
@@ -80,7 +83,8 @@
       "type": "pdf",
       "file": "articles/personal/p-1-10-under-10-award.pdf",
       "link": "",
-      "acquired": false
+      "acquired": false,
+      "thumb": "articles/thumbs/p-1.jpg"
     },
     {
       "id": "p-2",
@@ -118,19 +122,10 @@
       "date": "2021-01-01",
       "type": "image",
       "file": "articles/memmzyhealth/mh-a2-eforall-3rd-place-pitch-winner.jpg",
-      "link": "",
-      "acquired": false
-    },
-    {
-      "id": "mh-a3",
-      "sectionId": "awards",
-      "business": "Memmzy Health",
-      "awardCategory": "Certificate",
-      "title": "EforAll — 3rd Place Pitch Winner (Certificate)",
-      "publication": "EforAll",
-      "date": "2021-01-01",
-      "type": "image",
-      "file": "articles/memmzyhealth/mh-a3-eforall-3rd-place-pitch-winner-certificate.jpg",
+      "files": [
+        "articles/memmzyhealth/mh-a2-eforall-3rd-place-pitch-winner.jpg",
+        "articles/memmzyhealth/mh-a3-eforall-3rd-place-pitch-winner-certificate.jpg"
+      ],
       "link": "",
       "acquired": false
     },
@@ -196,7 +191,8 @@
       "type": "pdf",
       "file": "articles/memmzyhealth/mh-6-health-beauty-gift-guide-2021.pdf",
       "link": "",
-      "acquired": false
+      "acquired": false,
+      "thumb": "articles/thumbs/mh-6.jpg"
     },
     {
       "id": "mh-7",
@@ -208,7 +204,8 @@
       "type": "pdf",
       "file": "articles/memmzyhealth/mh-7-for-her-gift-guide-2021.pdf",
       "link": "",
-      "acquired": false
+      "acquired": false,
+      "thumb": "articles/thumbs/mh-7.jpg"
     },
     {
       "id": "mh-5",
@@ -220,7 +217,8 @@
       "type": "pdf",
       "file": "articles/memmzyhealth/mh-5-july-subscription-box-haul-memmzy-featured.pdf",
       "link": "",
-      "acquired": false
+      "acquired": false,
+      "thumb": "articles/thumbs/mh-5.jpg"
     },
     {
       "id": "mh-v1",
@@ -274,7 +272,8 @@
       "type": "pdf",
       "file": "articles/memmzyhealth/mh-3-memmzy-inc-a-one-stop-solution-to-your-period-needs.pdf",
       "link": "",
-      "acquired": false
+      "acquired": false,
+      "thumb": "articles/thumbs/mh-3.jpg"
     },
     {
       "id": "mh-2",
@@ -286,7 +285,8 @@
       "type": "pdf",
       "file": "articles/memmzyhealth/mh-2-memmzy-startup-feature.pdf",
       "link": "",
-      "acquired": false
+      "acquired": false,
+      "thumb": "articles/thumbs/mh-2.jpg"
     },
     {
       "id": "mh-4",
@@ -298,7 +298,8 @@
       "type": "pdf",
       "file": "articles/memmzyhealth/mh-4-new-startup-that-gives-you-convenience-to-your-period.pdf",
       "link": "",
-      "acquired": false
+      "acquired": false,
+      "thumb": "articles/thumbs/mh-4.jpg"
     },
     {
       "id": "mh-8",
@@ -310,7 +311,8 @@
       "type": "pdf",
       "file": "articles/memmzyhealth/mh-8-a-guide-to-business-process-outsourcing.pdf",
       "link": "",
-      "acquired": false
+      "acquired": false,
+      "thumb": "articles/thumbs/mh-8.jpg"
     },
     {
       "id": "mh-1",
@@ -322,7 +324,8 @@
       "type": "pdf",
       "file": "articles/memmzyhealth/mh-1-suffolk-senior-launches-new-business-during-pandemic.pdf",
       "link": "",
-      "acquired": false
+      "acquired": false,
+      "thumb": "articles/thumbs/mh-1.jpg"
     },
     {
       "id": "cs-4",
@@ -334,7 +337,8 @@
       "type": "pdf",
       "file": "articles/creditsage/cs-4-best-first-credit-card-for-first-timers-september-2022.pdf",
       "link": "",
-      "acquired": true
+      "acquired": true,
+      "thumb": "articles/thumbs/cs-4.jpg"
     },
     {
       "id": "cs-1",
@@ -346,7 +350,8 @@
       "type": "pdf",
       "file": "articles/creditsage/cs-1-28-best-massachusetts-personal-finance-companies-and-startup.pdf",
       "link": "",
-      "acquired": true
+      "acquired": true,
+      "thumb": "articles/thumbs/cs-1.jpg"
     },
     {
       "id": "cs-11",
@@ -358,7 +363,8 @@
       "type": "pdf",
       "file": "articles/creditsage/cs-11-51-best-massachusetts-credit-companies-and-startups.pdf",
       "link": "",
-      "acquired": true
+      "acquired": true,
+      "thumb": "articles/thumbs/cs-11.jpg"
     },
     {
       "id": "cs-2",
@@ -370,7 +376,8 @@
       "type": "pdf",
       "file": "articles/creditsage/cs-2-37-innovative-credit-startups-to-keep-an-eye-on-in-2021.pdf",
       "link": "",
-      "acquired": true
+      "acquired": true,
+      "thumb": "articles/thumbs/cs-2.jpg"
     },
     {
       "id": "cs-3",
@@ -382,7 +389,8 @@
       "type": "pdf",
       "file": "articles/creditsage/cs-3-101-innovative-personal-finance-startups-worth-a-follow-in-2.pdf",
       "link": "",
-      "acquired": true
+      "acquired": true,
+      "thumb": "articles/thumbs/cs-3.jpg"
     },
     {
       "id": "cs-5",
@@ -394,7 +402,8 @@
       "type": "pdf",
       "file": "articles/creditsage/cs-5-building-credit-is-key-to-financial-freedom.pdf",
       "link": "",
-      "acquired": true
+      "acquired": true,
+      "thumb": "articles/thumbs/cs-5.jpg"
     },
     {
       "id": "cs-8",
@@ -406,7 +415,8 @@
       "type": "pdf",
       "file": "articles/creditsage/cs-8-pay-off-debt-or-save-for-retirement.pdf",
       "link": "",
-      "acquired": true
+      "acquired": true,
+      "thumb": "articles/thumbs/cs-8.jpg"
     },
     {
       "id": "cs-6",
@@ -418,19 +428,22 @@
       "type": "pdf",
       "file": "articles/creditsage/cs-6-navigating-the-culture-of-constructive-feedback-across-the-g.pdf",
       "link": "",
-      "acquired": true
+      "acquired": true,
+      "thumb": "articles/thumbs/cs-6.jpg"
     },
     {
       "id": "cs-7",
       "sectionId": "businesses",
       "business": "CreditSage",
       "title": "Negative Feedback Culture All Over the World",
-      "publication": "Code Inspiration",
+      "publication": "Forbes · Code Inspiration",
       "date": "2021-01-01",
       "type": "pdf",
       "file": "articles/creditsage/cs-7-negative-feedback-culture-all-over-the-world.pdf",
       "link": "",
-      "acquired": true
+      "acquired": true,
+      "thumb": "articles/thumbs/cs-7.jpg",
+      "citedIn": "Forbes"
     },
     {
       "id": "cs-9",
@@ -442,7 +455,8 @@
       "type": "pdf",
       "file": "articles/creditsage/cs-9-top-fintech-companies-in-boston-2021.pdf",
       "link": "",
-      "acquired": true
+      "acquired": true,
+      "thumb": "articles/thumbs/cs-9.jpg"
     },
     {
       "id": "cs-10",
@@ -454,7 +468,8 @@
       "type": "pdf",
       "file": "articles/creditsage/cs-10-top-personal-finance-companies-in-massachusetts-2021.pdf",
       "link": "",
-      "acquired": true
+      "acquired": true,
+      "thumb": "articles/thumbs/cs-10.jpg"
     },
     {
       "id": "p-v1",

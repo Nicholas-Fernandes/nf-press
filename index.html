@@ -221,6 +221,7 @@ header {
   color: var(--emerald);
 }
 .logo-realtor { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 1.02rem; letter-spacing: -0.03em; }
+.logo-forbes  { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.12rem; letter-spacing: -0.02em; }
 .logo-herald  { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.04rem; letter-spacing: -0.01em; }
 .logo-finder  { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 1.05rem; letter-spacing: -0.04em; }
 .logo-df      { font-family: 'Playfair Display', Georgia, serif; font-weight: 600; font-style: italic; font-size: 0.98rem; }
@@ -494,17 +495,55 @@ header {
   background: var(--bg2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1.25rem;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
   cursor: pointer;
   transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
   position: relative;
 }
 .card:hover { background: var(--bg3); border-color: #363631; transform: translateY(-2px); }
-.card.acquired { opacity: 0.78; }
+.card.acquired { opacity: 0.84; }
 .card.acquired:hover { opacity: 1; }
+.card-thumb {
+  height: 152px;
+  background: #141412;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  transition: transform 0.25s ease;
+}
+.card:hover .card-thumb img { transform: scale(1.03); }
+.card-thumb-badge {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.55rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.45rem;
+  border-radius: 3px;
+  background: rgba(10, 10, 9, 0.84);
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  backdrop-filter: blur(4px);
+}
+.card-inner {
+  padding: 1.1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  flex: 1;
+}
 
 .card-top {
   display: flex;
@@ -852,11 +891,25 @@ header {
   gap: 12px;
   padding: 1.5rem 1rem;
 }
-.pdf-canvas-wrap canvas {
-  height: auto;
+.pdf-page-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 3px;
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.pdf-page-stack canvas {
   display: block;
   flex-shrink: 0;
-  margin: 0 auto;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #ffffff;
+}
   background: #fff;
   border-radius: 3px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
@@ -1032,6 +1085,7 @@ header {
       <span class="featured-label">As Featured In</span>
       <div class="featured-logos" id="featured-logos">
         <button type="button" class="press-logo logo-realtor" data-pub="Realtor.com" onclick="filterByOutlet('Realtor.com')">realtor.com</button>
+        <button type="button" class="press-logo logo-forbes" data-pub="Forbes" onclick="filterByOutlet('Forbes')">Forbes</button>
         <button type="button" class="press-logo logo-herald" data-pub="Boston Herald" onclick="filterByOutlet('Boston Herald')">Boston Herald</button>
         <button type="button" class="press-logo logo-finder" data-pub="Finder" onclick="filterByOutlet('Finder')">finder</button>
         <button type="button" class="press-logo logo-df" data-pub="Daily Finance" onclick="filterByOutlet('Daily Finance')">Daily Finance</button>
@@ -1039,7 +1093,6 @@ header {
         <button type="button" class="press-logo logo-nav" data-pub="Nav" onclick="filterByOutlet('Nav')">nav</button>
         <button type="button" class="press-logo logo-eforall" data-pub="EforAll" onclick="filterByOutlet('EforAll')">EforAll</button>
         <button type="button" class="press-logo logo-alberta" data-pub="Alberta Catalyzer" onclick="filterByOutlet('Alberta Catalyzer')">Alberta Catalyzer</button>
-        <button type="button" class="press-logo logo-valiant" data-pub="ValiantCEO" onclick="filterByOutlet('ValiantCEO')">ValiantCEO</button>
       </div>
     </div>
   </div>
@@ -1112,6 +1165,8 @@ let searchQuery = '';
 let currentPdfUrl = null;
 let currentPdfScale = 1.35;
 let currentPdfDoc = null;
+let pdfRenderGen = 0;
+let pdfObserver = null;
 
 const ACQUIRED_BIZS = ['CreditSage'];
 const TYPE_COLORS = { YouTube: '#f87171', Podcast: '#34d399', Interview: '#60a5fa', Webinar: '#facc15', Other: '#94a3b8' };
@@ -1251,12 +1306,30 @@ function renderFilters() {
     `<button class="bchip${activeBiz === 'all' ? ' active' : ''}" onclick="setBiz('all')">All</button>` +
     bizList.map(b => {
       const label = b === 'Nicholas Fernandes' ? 'Personal' : (b === 'CreditSage' ? 'CreditSage (Sold)' : b);
-      return `<button class="bchip${activeBiz === b ? ' active' : ''}" onclick="setBiz('${b}')">${label}</button>`;
+      const cnt = articles.filter(a => a.biz === b).length;
+      return `<button class="bchip${activeBiz === b ? ' active' : ''}" onclick="setBiz('${b}')">${label} <span style="opacity:0.55;margin-left:3px">${cnt}</span></button>`;
     }).join('');
 }
 
-function setSection(id) { activeSection = id; renderFilters(); renderContent(); }
-function setBiz(b) { activeBiz = b; renderFilters(); renderContent(); }
+function setSection(id) {
+  activeSection = id;
+  activeOutlet = '';
+  renderFilters();
+  renderContent();
+  syncFeaturedLogos();
+}
+
+function setBiz(b) {
+  activeBiz = b;
+  activeOutlet = '';
+  if (b !== 'all' && activeSection !== 'all') {
+    const hasInSection = articles.some(a => a.sectionId === activeSection && a.biz === b);
+    if (!hasInSection) activeSection = 'all';
+  }
+  renderFilters();
+  renderContent();
+  syncFeaturedLogos();
+}
 function syncFeaturedLogos() {
   document.querySelectorAll('#featured-logos .press-logo').forEach(btn => {
     btn.classList.toggle('active', Boolean(activeOutlet) && (btn.dataset.pub || '').toLowerCase() === activeOutlet.toLowerCase());
@@ -1287,11 +1360,19 @@ function onSearch(q) {
   syncFeaturedLogos();
 }
 
+function matchesOutlet(a, outlet) {
+  const target = outlet.toLowerCase();
+  if ((a.citedIn || '').trim().toLowerCase() === target) return true;
+  const pub = (a.publication || '').trim().toLowerCase();
+  if (pub === target) return true;
+  return pub.split(/\s*[·|,]\s*/).some(part => part.trim() === target);
+}
+
 function matchesFilters(a) {
   if (activeBiz !== 'all' && a.biz !== activeBiz) return false;
-  if (activeOutlet && (a.publication || '').trim().toLowerCase() !== activeOutlet.toLowerCase()) return false;
+  if (activeOutlet && !matchesOutlet(a, activeOutlet)) return false;
   if (searchQuery) {
-    const hay = `${a.title} ${a.publication} ${a.biz} ${a.awardCategory || ''} ${a.byline || ''}`.toLowerCase();
+    const hay = `${a.title} ${a.publication} ${a.citedIn || ''} ${a.biz} ${a.awardCategory || ''} ${a.byline || ''}`.toLowerCase();
     if (!hay.includes(searchQuery)) return false;
   }
   return true;
@@ -1333,8 +1414,9 @@ function renderCard(a) {
 
   if (a.sectionId === 'awards') {
     const isImg = a.type === 'image' || isImagePath(a.file);
-    const thumbHtml = isImg && a.file
-      ? `<img src="${safePath(a.file)}" alt="${escHtml(a.title)}" loading="lazy">`
+    const thumbSrc = isImg && a.file ? safePath(a.file) : (a.thumb ? safePath(a.thumb) : '');
+    const thumbHtml = thumbSrc
+      ? `<img src="${thumbSrc}" alt="${escHtml(a.title)}" loading="lazy">`
       : `<div class="award-thumb-pdf"><div class="award-emblem">★</div><span>${escHtml(a.publication || 'Award Document')} · PDF</span></div>`;
     return `
       <div class="award-card" role="button" tabindex="0" onclick="openItem('${a.id}')" onkeydown="handleCardKey(event,'${a.id}',false)">
@@ -1360,23 +1442,31 @@ function renderCard(a) {
 
   const isImg = a.type === 'image' || isImagePath(a.file);
   const kind = isImg ? 'img' : 'pdf';
+  const thumbSrc = a.thumb ? safePath(a.thumb) : (isImg && a.file ? safePath(a.file) : '');
   return `
     <div class="card${acq ? ' acquired' : ''}" role="button" tabindex="0" onclick="openItem('${a.id}')" onkeydown="handleCardKey(event,'${a.id}',false)">
-      <div class="card-top">
-        <span class="pub-name">${escHtml(a.publication)}</span>
-        <span class="card-date">${fmtDate(a.date)}</span>
-      </div>
-      <div class="card-body">
-        <div class="doc-badge ${kind}">${kind}</div>
-        <div class="card-title">${escHtml(a.title)}</div>
-      </div>
-      <div class="card-footer">
-        <div class="tag-row">
-          ${bizTag}${acqTag}
-          ${!a.link && a.file ? `<span class="archive-pill">Archived Copy</span>` : ''}
+      ${thumbSrc ? `
+      <div class="card-thumb">
+        <img src="${thumbSrc}" alt="${escHtml(a.title)}" loading="lazy">
+        <span class="card-thumb-badge">${kind}</span>
+      </div>` : ''}
+      <div class="card-inner">
+        <div class="card-top">
+          <span class="pub-name">${escHtml(a.publication)}</span>
+          <span class="card-date">${fmtDate(a.date)}</span>
         </div>
-        <div class="card-links">
-          ${a.link ? `<a class="mini-link live" href="${a.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open live article">Live ↗</a>` : ''}
+        <div class="card-body">
+          ${thumbSrc ? '' : `<div class="doc-badge ${kind}">${kind}</div>`}
+          <div class="card-title">${escHtml(a.title)}</div>
+        </div>
+        <div class="card-footer">
+          <div class="tag-row">
+            ${bizTag}${acqTag}
+            ${!a.link && a.file ? `<span class="archive-pill">Archived Copy</span>` : ''}
+          </div>
+          <div class="card-links">
+            ${a.link ? `<a class="mini-link live" href="${a.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open live article">Live ↗</a>` : ''}
+          </div>
         </div>
       </div>
     </div>`;
@@ -1426,6 +1516,8 @@ function resetFrames() {
   vframe.style.display = 'none';
   vframe.removeAttribute('srcdoc');
   vframe.src = 'about:blank';
+  pdfRenderGen++;
+  if (pdfObserver) { pdfObserver.disconnect(); pdfObserver = null; }
   currentPdfDoc = null;
   currentPdfUrl = null;
 }
@@ -1475,31 +1567,82 @@ function setOverlayFooter(a) {
   right.innerHTML = rightHtml;
 }
 
+async function renderPdfTile(page, canvas, tileTopCss, tileH, cssWidth, scale, dpr, gen) {
+  if (gen !== pdfRenderGen || canvas.dataset.rendered === '1') return;
+  canvas.dataset.rendered = '1';
+  const maxPx = 10_000_000;
+  const maxDim = 4096;
+  const rawW = cssWidth * dpr;
+  const rawH = tileH * dpr;
+  const areaFactor = rawW * rawH > maxPx ? Math.sqrt(maxPx / (rawW * rawH)) : 1;
+  const dimFactor = Math.min(1, maxDim / rawW, maxDim / rawH);
+  const effectiveDpr = dpr * Math.min(areaFactor, dimFactor);
+  canvas.width = Math.max(1, Math.floor(cssWidth * effectiveDpr));
+  canvas.height = Math.max(1, Math.floor(tileH * effectiveDpr));
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const viewport = page.getViewport({ scale: scale * effectiveDpr });
+  const offsetY = Math.round(tileTopCss * effectiveDpr);
+  try {
+    await page.render({
+      canvasContext: ctx,
+      viewport,
+      transform: offsetY ? [1, 0, 0, 1, 0, -offsetY] : null
+    }).promise;
+  } catch (e) {}
+}
+
 async function renderPdfPages() {
   if (!currentPdfDoc) return;
+  const gen = ++pdfRenderGen;
+  if (pdfObserver) { pdfObserver.disconnect(); pdfObserver = null; }
+
   const wrap = document.getElementById('pdf-canvas-wrap');
   wrap.innerHTML = '';
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const MAX_CANVAS_PIXELS = 12_000_000;
-  const MAX_CANVAS_DIM = 4096;
+  const TILE_CSS_H = 1400;
   document.getElementById('ov-page-info').textContent = `${currentPdfDoc.numPages} pg · ${Math.round(currentPdfScale * 100)}%`;
 
+  const tileTasks = new WeakMap();
+  pdfObserver = new IntersectionObserver(entries => {
+    if (gen !== pdfRenderGen) return;
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const fn = tileTasks.get(entry.target);
+      if (fn) {
+        pdfObserver.unobserve(entry.target);
+        fn();
+      }
+    });
+  }, { root: wrap, rootMargin: '900px 0px' });
+
   for (let i = 1; i <= currentPdfDoc.numPages; i++) {
+    if (gen !== pdfRenderGen) return;
     const page = await currentPdfDoc.getPage(i);
+    if (gen !== pdfRenderGen) return;
     const cssViewport = page.getViewport({ scale: currentPdfScale });
-    let renderScale = currentPdfScale * dpr;
-    const rawW = cssViewport.width * dpr;
-    const rawH = cssViewport.height * dpr;
-    const areaFactor = (rawW * rawH > MAX_CANVAS_PIXELS) ? Math.sqrt(MAX_CANVAS_PIXELS / (rawW * rawH)) : 1;
-    const dimFactor = Math.min(1, MAX_CANVAS_DIM / rawW, MAX_CANVAS_DIM / rawH);
-    renderScale *= Math.min(areaFactor, dimFactor);
-    const viewport = page.getViewport({ scale: renderScale });
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.floor(viewport.width);
-    canvas.height = Math.floor(viewport.height);
-    canvas.style.width = Math.round(cssViewport.width) + 'px';
-    wrap.appendChild(canvas);
-    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+    const cssW = Math.round(cssViewport.width);
+    const cssH = Math.round(cssViewport.height);
+
+    const stack = document.createElement('div');
+    stack.className = 'pdf-page-stack';
+    stack.style.width = cssW + 'px';
+
+    for (let y = 0; y < cssH; y += TILE_CSS_H) {
+      const tileH = Math.min(TILE_CSS_H, cssH - y);
+      const canvas = document.createElement('canvas');
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = tileH + 'px';
+      stack.appendChild(canvas);
+      const tileTop = y;
+      const run = () => renderPdfTile(page, canvas, tileTop, tileH, cssW, currentPdfScale, dpr, gen);
+      tileTasks.set(canvas, run);
+      pdfObserver.observe(canvas);
+      if (i === 1 && y === 0) run();
+    }
+
+    wrap.appendChild(stack);
     if (currentPdfDoc.numPages > 1) {
       const lbl = document.createElement('span');
       lbl.className = 'gallery-page-label';
@@ -1510,25 +1653,32 @@ async function renderPdfPages() {
 }
 
 async function renderPdfWithJs(url) {
+  const gen = ++pdfRenderGen;
+  if (pdfObserver) { pdfObserver.disconnect(); pdfObserver = null; }
   const wrap = document.getElementById('pdf-canvas-wrap');
   wrap.innerHTML = '';
   wrap.style.display = 'flex';
   document.getElementById('ov-loading').style.display = 'flex';
   currentPdfUrl = url;
-  currentPdfScale = window.innerWidth < 700 ? 0.95 : 1.3;
+  currentPdfScale = window.innerWidth < 700 ? 0.95 : 1.1;
 
   try {
     if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js unavailable');
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    currentPdfDoc = await pdfjsLib.getDocument(url).promise;
+    const doc = await pdfjsLib.getDocument({ url, disableRange: false, disableStream: false }).promise;
+    if (gen !== pdfRenderGen) return;
+    currentPdfDoc = doc;
     const firstPage = await currentPdfDoc.getPage(1);
+    if (gen !== pdfRenderGen) return;
     const naturalWidth = firstPage.getViewport({ scale: 1 }).width || 612;
-    const fitScale = (window.innerWidth - 32) / naturalWidth;
-    currentPdfScale = +Math.max(0.15, Math.min(1.3, fitScale)).toFixed(2);
+    const targetWidth = Math.min(window.innerWidth - 36, 1080);
+    const fitScale = targetWidth / naturalWidth;
+    currentPdfScale = +Math.max(0.2, Math.min(1.25, fitScale)).toFixed(2);
     document.getElementById('ov-loading').style.display = 'none';
     document.getElementById('pdf-zoom-controls').style.display = 'flex';
     await renderPdfPages();
   } catch (e) {
+    if (gen !== pdfRenderGen) return;
     document.getElementById('ov-loading').style.display = 'none';
     wrap.style.display = 'none';
     const frame = document.getElementById('video-frame');
@@ -1556,6 +1706,26 @@ function openItem(id) {
   document.getElementById('ov-title').textContent = a.title || '';
   resetFrames();
   setOverlayFooter(a);
+
+  if (Array.isArray(a.files) && a.files.length > 1) {
+    const wrap = document.getElementById('pdf-canvas-wrap');
+    wrap.innerHTML = '';
+    wrap.style.display = 'flex';
+    a.files.forEach((fp, idx) => {
+      const img = document.createElement('img');
+      img.src = safePath(fp);
+      img.alt = `${a.title || ''} (${idx + 1} of ${a.files.length})`;
+      img.style.cssText = 'max-width:min(92vw,960px);height:auto;display:block;margin:0 auto;border-radius:4px;box-shadow:0 6px 28px rgba(0,0,0,0.65);';
+      wrap.appendChild(img);
+      const lbl = document.createElement('span');
+      lbl.className = 'gallery-page-label';
+      lbl.textContent = `Photo ${idx + 1} of ${a.files.length}`;
+      wrap.appendChild(lbl);
+    });
+    document.getElementById('overlay').classList.add('show');
+    setItemHash(a.id);
+    return;
+  }
 
   if (a.file) {
     const fileUrl = safePath(a.file);
