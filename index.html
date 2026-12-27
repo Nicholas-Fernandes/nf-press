@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Press Archive — Nicholas Fernandes</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a09'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='16' font-weight='700' fill='%2334d399'%3ENF%3C/text%3E%3C/svg%3E">
-<meta name="description" content="Permanent press archive, awards, and media coverage for Nicholas Fernandes — Bright Bloom Real Estate, Memmzy Health, and CreditSage (1x Exit).">
+<meta name="description" content="Press archive, awards, and media coverage for Nicholas Fernandes — Bright Bloom Real Estate, Memmzy Health, and CreditSage (1x Exit).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -939,13 +939,11 @@ header {
 <header>
   <div class="wrap hdr-inner">
     <div class="hdr-left">
-      <div class="eyebrow"><span class="eyebrow-dot"></span> Permanent Git Press Archive <span id="span-years"></span></div>
       <h1>Nicholas Fernandes</h1>
-      <p class="hdr-sub">Media coverage, awards, and venture features across Bright Bloom Real Estate, Memmzy Health, and CreditSage (1x Exit) — with permanent PDF &amp; image copies hosted directly in Git.</p>
+      <p class="hdr-sub">Media coverage, awards, and venture features across Bright Bloom Real Estate, Memmzy Health, and CreditSage (1x Exit).</p>
     </div>
     <div class="hdr-actions">
-      <a class="hbtn" id="repo-link" href="https://github.com/Nicholas-Fernandes/nf-press" target="_blank" rel="noopener">GitHub Repo ↗</a>
-      <button class="hbtn primary" onclick="showManifestModal()">+ Add Entry</button>
+      <a class="hbtn primary" href="https://www.linkedin.com/in/nicholas-fernandes" target="_blank" rel="noopener">LinkedIn ↗</a>
     </div>
   </div>
 </header>
@@ -978,7 +976,7 @@ header {
   <div class="content" id="content"></div>
   <footer class="site-footer">
     <span id="footer-meta">Press Archive · Nicholas Fernandes</span>
-    <span>All archived PDFs &amp; images are stored directly in <a id="footer-repo" href="https://github.com/Nicholas-Fernandes/nf-press/tree/main/articles" target="_blank" rel="noopener">articles/ on GitHub ↗</a></span>
+    <a href="https://www.linkedin.com/in/nicholas-fernandes" target="_blank" rel="noopener">Connect on LinkedIn ↗</a>
   </footer>
 </main>
 
@@ -1013,44 +1011,9 @@ header {
   </div>
 </div>
 
-<!-- MANIFEST HELPER MODAL -->
-<div class="modal-overlay" id="manifest-modal" role="dialog" aria-modal="true">
-  <div class="modal">
-    <h3>Add New Press or Award</h3>
-    <p class="desc">Upload the PDF or image to <code>articles/</code> in your GitHub repo first, then generate the JSON entry below and paste it into <code>manifest.json</code>.</p>
-    <div class="form-grid">
-      <div class="form-row full"><label>Title</label><input type="text" id="m-title" placeholder="Article or award headline" oninput="updateSnippet()"></div>
-      <div class="form-row"><label>Publication / Organization</label><input type="text" id="m-pub" placeholder="Realtor.com" oninput="updateSnippet()"></div>
-      <div class="form-row"><label>Date</label><input type="date" id="m-date" oninput="updateSnippet()"></div>
-      <div class="form-row"><label>Venture / Subject</label><input type="text" id="m-biz" placeholder="Bright Bloom" oninput="updateSnippet()"></div>
-      <div class="form-row"><label>Section</label><select id="m-section" onchange="updateSnippet()"></select></div>
-      <div class="form-row"><label>Type</label>
-        <select id="m-type" onchange="updateSnippet()">
-          <option value="pdf">PDF (hosted in Git)</option>
-          <option value="image">Image / Certificate (hosted in Git)</option>
-          <option value="video">Video / Podcast</option>
-        </select>
-      </div>
-      <div class="form-row"><label>Award Category (optional)</label><input type="text" id="m-award-cat" placeholder="Grant Winner / Alumni Honor" oninput="updateSnippet()"></div>
-      <div class="form-row full"><label>Git File Path (for PDFs &amp; images)</label><input type="text" id="m-file" placeholder="articles/bright-bloom/my-article.pdf" oninput="updateSnippet()"></div>
-      <div class="form-row full"><label>Live Article or Video URL (optional)</label><input type="url" id="m-link" placeholder="https://..." oninput="updateSnippet()"></div>
-    </div>
-    <div class="manifest-box" id="snippet-box"></div>
-    <div class="copy-row">
-      <span>Paste inside <code>"articles": [ ... ]</code> in <code>manifest.json</code></span>
-      <button class="ov-btn" id="copy-btn" onclick="copySnippet()">Copy JSON</button>
-    </div>
-    <div class="modal-btns">
-      <button class="hbtn primary" onclick="closeModals()">Done</button>
-    </div>
-  </div>
-</div>
-
 <script>
 let sections = [];
 let articles = [];
-let repoSlug = 'Nicholas-Fernandes/nf-press';
-let repoBranch = 'main';
 let activeSection = 'all';
 let activeBiz = 'all';
 let searchQuery = '';
@@ -1067,8 +1030,6 @@ async function init() {
     const r = await fetch('manifest.json?_=' + Date.now());
     if (!r.ok) throw new Error('Failed to fetch manifest.json');
     const data = await r.json();
-    repoSlug = data.repo || repoSlug;
-    repoBranch = data.branch || repoBranch;
     sections = data.sections || [];
     articles = (data.articles || []).map(a => ({
       ...a,
@@ -1077,8 +1038,6 @@ async function init() {
       acquired: Boolean(a.acquired),
       link: a.link || ''
     }));
-    document.getElementById('repo-link').href = `https://github.com/${repoSlug}`;
-    document.getElementById('footer-repo').href = `https://github.com/${repoSlug}/tree/${repoBranch}/articles`;
     if (data.updated) {
       document.getElementById('footer-meta').textContent = `Press Archive · ${data.owner || 'Nicholas Fernandes'} · Updated ${fmtDate(data.updated)}`;
     }
@@ -1117,7 +1076,6 @@ function fmtDate(iso) {
 function isAcquired(a) { return a.acquired || ACQUIRED_BIZS.some(b => a.biz && a.biz.toLowerCase().includes(b.toLowerCase())); }
 function isImagePath(p) { return /\.(jpe?g|png|gif|webp)(\?.*)?$/i.test(p || ''); }
 function safePath(p) { return encodeURI(p || ''); }
-function githubFileUrl(filePath) { return filePath ? `https://github.com/${repoSlug}/blob/${repoBranch}/${encodeURI(filePath)}` : ''; }
 function ytThumb(url) { try { const m = (url || '').match(/(?:v=|youtu\.be\/)([^&?]+)/); return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : null; } catch (e) { return null; } }
 function ytEmbed(url) { try { const m = (url || '').match(/(?:v=|youtu\.be\/|embed\/)([^&?\/]+)/); return m ? `https://www.youtube.com/embed/${m[1]}` : null; } catch (e) { return null; } }
 function spotifyEmbed(url) { try { const m = (url || '').match(/open\.spotify\.com\/(episode|track|show)\/([A-Za-z0-9]+)/); return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}` : null; } catch (e) { return null; } }
@@ -1134,14 +1092,13 @@ function renderStats() {
   const years = articles.map(a => parseInt((a.date || '').slice(0, 4), 10)).filter(y => y > 2000);
   const minYear = years.length ? Math.min(...years) : 2017;
   const maxYear = years.length ? Math.max(...years) : 2026;
-  document.getElementById('span-years').textContent = `· ${minYear}–${maxYear}`;
 
   const stats = [
     { val: total, label: 'Total Features', sub: `Press, awards & media (${minYear}–${maxYear})`, accent: '#34d399' },
     { val: uniquePubs + '+', label: 'Outlets & Orgs', sub: 'Realtor.com, Finder, Suffolk & more', accent: '#38bdf8' },
     { val: awardsCount, label: 'Awards & Grants', sub: 'Honors, pitch wins & accelerators', accent: '#f59e0b' },
     { val: '3', label: 'Ventures Covered', sub: 'Bright Bloom · Memmzy · CreditSage (1x Exit)', accent: '#c084fc' },
-    { val: gitArchived, label: 'Archived in Git', sub: 'Permanent PDF & image copies', accent: '#ece7de' }
+    { val: gitArchived, label: 'Archived Copies', sub: 'Full PDF & image archives', accent: '#ece7de' }
   ];
 
   document.getElementById('stats-grid').innerHTML = stats.map(s => `
@@ -1159,7 +1116,6 @@ function renderSpotlight() {
   const wrap = document.getElementById('spotlight-wrap');
   if (!feat) { wrap.style.display = 'none'; return; }
   wrap.style.display = 'block';
-  const ghUrl = githubFileUrl(feat.file);
   document.getElementById('spotlight-container').innerHTML = `
     <div class="spotlight">
       <div>
@@ -1175,7 +1131,6 @@ function renderSpotlight() {
       <div class="spotlight-actions">
         <button class="sbtn emerald" onclick="openItem('${feat.id}')">Read Archived PDF</button>
         ${feat.link ? `<a class="sbtn" href="${feat.link}" target="_blank" rel="noopener">Read on ${escHtml(feat.publication)} ↗</a>` : ''}
-        ${ghUrl ? `<a class="sbtn" href="${ghUrl}" target="_blank" rel="noopener">View PDF on GitHub ↗</a>` : ''}
       </div>
     </div>
   `;
@@ -1223,7 +1178,6 @@ function renderCard(a) {
   const acq = isAcquired(a);
   const bizTag = a.biz ? `<span class="biz-pill" style="background:${bg};color:${color}">${escHtml(a.biz)}</span>` : '';
   const acqTag = acq ? `<span class="acq-badge">Sold · 1x Exit</span>` : '';
-  const ghUrl = githubFileUrl(a.file);
 
   if (a.type === 'video' || a.type === 'podcast') {
     const tc = TYPE_COLORS[a.mediaType] || '#94a3b8';
@@ -1270,7 +1224,6 @@ function renderCard(a) {
           <div class="card-footer">
             <div class="tag-row">${bizTag}</div>
             <div class="card-links">
-              ${ghUrl ? `<a class="mini-link" href="${ghUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="View file directly on GitHub">GitHub ↗</a>` : ''}
               ${a.link ? `<a class="mini-link live" href="${a.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Live ↗</a>` : ''}
             </div>
           </div>
@@ -1296,7 +1249,6 @@ function renderCard(a) {
           ${!a.link && a.file ? `<span class="archive-pill">Archived Copy</span>` : ''}
         </div>
         <div class="card-links">
-          ${ghUrl ? `<a class="mini-link" href="${ghUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="View PDF on GitHub">GitHub ↗</a>` : ''}
           ${a.link ? `<a class="mini-link live" href="${a.link}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open live article">Live ↗</a>` : ''}
         </div>
       </div>
@@ -1353,17 +1305,15 @@ function resetFrames() {
 function setOverlayFooter(a) {
   const left = document.getElementById('ov-footer-left');
   const right = document.getElementById('ov-footer-right');
-  const ghUrl = githubFileUrl(a.file);
   const rawUrl = a.file ? safePath(a.file) : '';
 
   left.innerHTML = a.link
     ? `<a class="mini-link live" href="${a.link}" target="_blank" rel="noopener">Open Original Article ↗</a>`
-    : `<span class="ov-status-tag">Original link expired · Viewing permanent Git archive</span>`;
+    : `<span class="ov-status-tag">Original link expired · Viewing archived copy</span>`;
 
-  let rightHtml = '';
-  if (ghUrl) rightHtml += `<a class="ov-btn" href="${ghUrl}" target="_blank" rel="noopener">View on GitHub ↗</a>`;
-  if (rawUrl) rightHtml += `<a class="ov-btn" href="${rawUrl}" target="_blank" rel="noopener" download>Download File ↓</a>`;
-  right.innerHTML = rightHtml;
+  right.innerHTML = rawUrl
+    ? `<a class="ov-btn" href="${rawUrl}" target="_blank" rel="noopener" download>Download File ↓</a>`
+    : '';
 }
 
 async function renderPdfPages() {
@@ -1501,49 +1451,6 @@ function closeOverlay() {
   resetFrames();
 }
 
-/* MANIFEST HELPER MODAL */
-function showManifestModal() {
-  document.getElementById('manifest-modal').classList.add('show');
-  const msel = document.getElementById('m-section');
-  msel.innerHTML = sections.map(s => `<option value="${s.id}">${escHtml(s.name)}</option>`).join('');
-  updateSnippet();
-}
-
-function updateSnippet() {
-  const type = document.getElementById('m-type').value;
-  const obj = {
-    id: uid(),
-    sectionId: document.getElementById('m-section').value,
-    business: document.getElementById('m-biz').value || 'Bright Bloom',
-    title: document.getElementById('m-title').value || 'Article Headline',
-    publication: document.getElementById('m-pub').value || 'Publication Name',
-    date: document.getElementById('m-date').value || new Date().toISOString().slice(0, 10),
-    type
-  };
-  const awardCat = document.getElementById('m-award-cat').value.trim();
-  if (awardCat) obj.awardCategory = awardCat;
-  if (type === 'video') {
-    obj.mediaType = 'YouTube';
-    obj.url = document.getElementById('m-link').value || 'https://www.youtube.com/watch?v=...';
-  } else {
-    obj.file = document.getElementById('m-file').value || 'articles/bright-bloom/my-file.pdf';
-  }
-  obj.link = document.getElementById('m-link').value || '';
-  obj.acquired = false;
-  document.getElementById('snippet-box').textContent = JSON.stringify(obj, null, 2) + ',';
-}
-
-function copySnippet() {
-  const text = document.getElementById('snippet-box').textContent;
-  navigator.clipboard.writeText(text).then(() => {
-    const btn = document.getElementById('copy-btn');
-    btn.textContent = 'Copied!';
-    setTimeout(() => btn.textContent = 'Copy JSON', 2000);
-  });
-}
-
-function closeModals() { document.getElementById('manifest-modal').classList.remove('show'); }
-
 function renderAll() {
   renderStats();
   renderSpotlight();
@@ -1552,13 +1459,10 @@ function renderAll() {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeOverlay(); closeModals(); }
+  if (e.key === 'Escape') closeOverlay();
 });
 document.getElementById('overlay').addEventListener('click', e => {
   if (e.target.id === 'overlay-body') closeOverlay();
-});
-document.getElementById('manifest-modal').addEventListener('click', e => {
-  if (e.target.id === 'manifest-modal') closeModals();
 });
 
 init();
