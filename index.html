@@ -1341,7 +1341,9 @@ function resetFrames() {
   const pdfWrap = document.getElementById('pdf-canvas-wrap');
   pdfWrap.style.display = 'none'; pdfWrap.innerHTML = '';
   const vframe = document.getElementById('video-frame');
-  vframe.style.display = 'none'; vframe.src = ''; vframe.srcdoc = '';
+  vframe.style.display = 'none';
+  vframe.removeAttribute('srcdoc');
+  vframe.src = 'about:blank';
   currentPdfDoc = null;
   currentPdfUrl = null;
 }
