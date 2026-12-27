@@ -1414,7 +1414,7 @@ async function renderPdfWithJs(url) {
     const firstPage = await currentPdfDoc.getPage(1);
     const naturalWidth = firstPage.getViewport({ scale: 1 }).width || 612;
     const fitScale = (window.innerWidth - 32) / naturalWidth;
-    currentPdfScale = +Math.max(0.4, Math.min(1.3, fitScale)).toFixed(2);
+    currentPdfScale = +Math.max(0.15, Math.min(1.3, fitScale)).toFixed(2);
     document.getElementById('ov-loading').style.display = 'none';
     document.getElementById('pdf-zoom-controls').style.display = 'flex';
     await renderPdfPages();
@@ -1429,7 +1429,7 @@ async function renderPdfWithJs(url) {
 
 function changeZoom(delta) {
   if (!currentPdfDoc) return;
-  currentPdfScale = Math.max(0.4, Math.min(2.6, +(currentPdfScale + delta).toFixed(2)));
+  currentPdfScale = Math.max(0.15, Math.min(2.6, +(currentPdfScale + delta).toFixed(2)));
   renderPdfPages();
 }
 
