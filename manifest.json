@@ -87,6 +87,23 @@
       "thumb": "articles/thumbs/bb-2.jpg"
     },
     {
+      "id": "p-5",
+      "sectionId": "awards",
+      "business": "Nicholas Fernandes",
+      "awardCategory": "Hackathon Winner",
+      "title": "1st Place — Gather the Feeds Hackathon (Crave)",
+      "publication": "Cognition · Oriane · Mobbin",
+      "date": "2026-12-12",
+      "type": "image",
+      "file": "articles/personal/p-5-gather-the-feeds-hackathon-winner-photo.jpg",
+      "files": [
+        "articles/personal/p-5-gather-the-feeds-hackathon-winner-photo.jpg",
+        "articles/personal/p-5-gather-the-feeds-hackathon-winner-post.jpg"
+      ],
+      "link": "",
+      "acquired": false
+    },
+    {
       "id": "p-1",
       "sectionId": "awards",
       "business": "Nicholas Fernandes",

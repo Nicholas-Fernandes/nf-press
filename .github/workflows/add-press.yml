@@ -1,0 +1,243 @@
+name: Add Press or Award
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "Article or award headline"
+        required: true
+        type: string
+      publication:
+        description: "Publication or organization (e.g. Forbes, Realtor.com, Yahoo Finance)"
+        required: true
+        type: string
+      date:
+        description: "Date (YYYY-MM-DD — leave blank for today)"
+        required: false
+        type: string
+      business:
+        description: "Venture / Category"
+        required: true
+        default: "Bright Bloom"
+        type: choice
+        options:
+          - Bright Bloom
+          - Memmzy Health
+          - CreditSage
+          - Nicholas Fernandes
+      sectionId:
+        description: "Section"
+        required: true
+        default: "realestate"
+        type: choice
+        options:
+          - realestate
+          - awards
+          - businesses
+          - personal
+      type:
+        description: "Entry type"
+        required: true
+        default: "pdf"
+        type: choice
+        options:
+          - pdf
+          - image
+          - video
+      link:
+        description: "Live article or video URL (if type=pdf and file_path is blank, auto-archives a full PDF)"
+        required: false
+        type: string
+      file_path:
+        description: "Existing repo file path (e.g. articles/personal/award.jpg) if already uploaded"
+        required: false
+        type: string
+      awardCategory:
+        description: "Award badge (optional, e.g. Hackathon Winner, Grant Winner)"
+        required: false
+        type: string
+      featured:
+        description: "Highlight as the top Latest Feature spotlight?"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  add-entry:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PDF tools
+        run: |
+          pip install --quiet pymupdf playwright
+          playwright install chromium
+
+      - name: Archive asset and update manifest.json
+        env:
+          INPUT_TITLE: ${{ inputs.title }}
+          INPUT_PUBLICATION: ${{ inputs.publication }}
+          INPUT_DATE: ${{ inputs.date }}
+          INPUT_BUSINESS: ${{ inputs.business }}
+          INPUT_SECTION: ${{ inputs.sectionId }}
+          INPUT_TYPE: ${{ inputs.type }}
+          INPUT_LINK: ${{ inputs.link }}
+          INPUT_FILE_PATH: ${{ inputs.file_path }}
+          INPUT_AWARD_CAT: ${{ inputs.awardCategory }}
+          INPUT_FEATURED: ${{ inputs.featured }}
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import json
+          import os
+          import re
+          import time
+          import pymupdf
+
+          title = os.environ["INPUT_TITLE"].strip()
+          publication = os.environ["INPUT_PUBLICATION"].strip()
+          date_str = os.environ["INPUT_DATE"].strip() or datetime.date.today().isoformat()
+          business = os.environ["INPUT_BUSINESS"].strip()
+          section_id = os.environ["INPUT_SECTION"].strip()
+          entry_type = os.environ["INPUT_TYPE"].strip()
+          link = os.environ["INPUT_LINK"].strip()
+          file_path = os.environ["INPUT_FILE_PATH"].strip()
+          award_cat = os.environ["INPUT_AWARD_CAT"].strip()
+          featured = os.environ["INPUT_FEATURED"].strip().lower() == "true"
+
+          folder_map = {
+              "Bright Bloom": ("bb", "articles/bright-bloom"),
+              "Memmzy Health": ("mh", "articles/memmzyhealth"),
+              "CreditSage": ("cs", "articles/creditsage"),
+              "Nicholas Fernandes": ("p", "articles/personal"),
+          }
+          prefix, folder = folder_map.get(business, ("item", "articles/personal"))
+          os.makedirs(folder, exist_ok=True)
+          os.makedirs("articles/thumbs", exist_ok=True)
+
+          with open("manifest.json", "r", encoding="utf-8") as f:
+              manifest = json.load(f)
+
+          existing_ids = {a.get("id", "") for a in manifest.get("articles", [])}
+          n = 1
+          while f"{prefix}-{n}" in existing_ids:
+              n += 1
+          item_id = f"{prefix}-{n}"
+
+          slug = re.sub(r"[^a-z0-9]+", "-", f"{publication}-{title}".lower()).strip("-")[:56]
+
+          if entry_type == "video":
+              if not (link.startswith("http://") or link.startswith("https://")):
+                  raise SystemExit("Video entries require a valid http(s) URL in 'link'.")
+          elif entry_type == "image":
+              if not file_path or not os.path.isfile(file_path):
+                  raise SystemExit(f"Image entries require an existing repository file in 'file_path' (got: {file_path!r}).")
+          elif entry_type == "pdf":
+              if file_path and not os.path.isfile(file_path):
+                  raise SystemExit(f"Provided PDF file_path does not exist in the repository: {file_path!r}")
+              if not file_path and not (link.startswith("http://") or link.startswith("https://")):
+                  raise SystemExit("PDF entries require either an existing 'file_path' or a valid http(s) 'link' to capture.")
+
+          if entry_type == "pdf" and not file_path:
+              from playwright.sync_api import sync_playwright
+
+              file_path = f"{folder}/{item_id}-{slug}.pdf"
+              with sync_playwright() as p:
+                  browser = p.chromium.launch()
+                  page = browser.new_page(viewport={"width": 1280, "height": 900})
+                  resp = page.goto(link, wait_until="domcontentloaded", timeout=45000)
+                  if resp is None or resp.status >= 400:
+                      raise SystemExit(f"Failed to load {link}: HTTP {resp.status if resp else 'no response'}")
+                  time.sleep(5)
+                  page.evaluate("""() => {
+                      for (const b of document.querySelectorAll('button, a')) {
+                          const t = (b.textContent || '').trim().toLowerCase();
+                          if (t.includes('story continues') || t === 'read more') b.click();
+                      }
+                  }""")
+                  time.sleep(2)
+                  page.emulate_media(media="screen")
+                  page.pdf(
+                      path=file_path,
+                      format="Letter",
+                      print_background=True,
+                      display_header_footer=True,
+                      header_template='<div style="width:100%;font-size:8px;font-family:Arial,sans-serif;color:#444;padding:0 18px;display:flex;justify-content:space-between;"><span class="url"></span><span class="date"></span></div>',
+                      footer_template='<div style="width:100%;font-size:8px;font-family:Arial,sans-serif;color:#666;padding:0 18px;display:flex;justify-content:space-between;"><span class="title"></span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>',
+                      margin={"top": "0.6in", "bottom": "0.5in", "left": "0.35in", "right": "0.35in"},
+                      scale=0.75,
+                  )
+                  browser.close()
+
+          thumb_path = ""
+          if file_path and file_path.lower().endswith(".pdf") and os.path.exists(file_path):
+              doc = pymupdf.open(file_path)
+              pg = doc[0]
+              r = pg.rect
+              clip = pymupdf.Rect(0, 0, r.width, min(r.height, r.width * 0.65))
+              pix = pg.get_pixmap(matrix=pymupdf.Matrix(640 / r.width, 640 / r.width), clip=clip, alpha=False)
+              thumb_path = f"articles/thumbs/{item_id}.jpg"
+              pix.save(thumb_path, jpg_quality=82)
+
+          entry = {
+              "id": item_id,
+              "sectionId": section_id,
+              "business": business,
+              "title": title,
+              "publication": publication,
+              "date": date_str,
+              "type": entry_type,
+              "link": link,
+              "acquired": business == "CreditSage",
+          }
+          if award_cat:
+              entry["awardCategory"] = award_cat
+          if entry_type == "video":
+              entry["mediaType"] = "Podcast" if "spotify.com" in link else "YouTube"
+              entry["url"] = link
+          elif file_path:
+              entry["file"] = file_path
+          if thumb_path:
+              entry["thumb"] = thumb_path
+          if featured:
+              for a in manifest.get("articles", []):
+                  a.pop("featured", None)
+              entry["featured"] = True
+
+          articles = manifest.get("articles", [])
+          insert_at = next((i for i, a in enumerate(articles) if a.get("sectionId") == section_id), 0)
+          articles.insert(insert_at, entry)
+          manifest["updated"] = datetime.date.today().isoformat()
+
+          with open("manifest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+
+          print(f"Added {item_id}: {title}")
+          PY
+
+      - name: Commit and push to main
+        env:
+          INPUT_TITLE: ${{ inputs.title }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add articles/ manifest.json
+          git commit -m "Add press entry: ${INPUT_TITLE}"
+          git push
+
+      - name: Trigger GitHub Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
